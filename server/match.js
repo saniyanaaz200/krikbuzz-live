@@ -22,7 +22,7 @@ export const nextBall = () => inQueue(async () => {
   // one statement, so both changes happen or neither does
   await q(`with saved as (insert into balls (${cols}) values (${cols.map((_, i) => '$' + (i + 1))}))
            update matches set last_seq = ${ball.seq} where id = 'demo'`, Object.values(ball));
-  publish('demo', { type: 'ball', ...ball });
+  publish('demo', { type: 'ball', ...ball, score: await score('demo') });
   const next = SCRIPT[ball.seq % SCRIPT.length];
   if (next.over_no !== ball.over_no || next.innings !== ball.innings) await scoreOver(ball);
   if (last_seq % SCRIPT.length === 0)   // new cycle: keep only the last 20
