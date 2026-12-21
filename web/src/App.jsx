@@ -189,10 +189,10 @@ export default function App() {
             </>
           ) : <p>{match ? 'The match has not started.' : 'Loading score…'}</p>}
         </div>
-      </header>
       <nav aria-label="Match sections">
         {TABS.map(t => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
       </nav>
+      </header>
       <section>
         {needsLogin ? <Login onLogin={() => setLoggedIn(true)} /> : <>
           {tab === 'Feed' && <Feed balls={balls} />}
