@@ -1,0 +1,15 @@
+import express from 'express';
+import path from 'node:path';
+
+export const app = express();
+app.use(express.json({ limit: '10kb' }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+
+// add the other routes HERE, above the static files
+
+const dist = path.resolve('web/dist');
+app.use(express.static(dist));
+app.use((req, res) => {
+  if (req.path.startsWith('/api')) return res.status(404).json({ error: 'not found' });
+  res.sendFile(path.join(dist, 'index.html'));
+});
