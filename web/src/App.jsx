@@ -139,27 +139,49 @@ function Leaders({ version }) {
   return <ol>{rows.map(r => <li key={r.userId}>{r.name}: <b>{r.points}</b></li>)}</ol>;
 }
 
-// Used for both Chat and Ask: one text box and a send button
-function TextForm({ label, max, send }) {
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// Used for both Chat and Ask. With voice=true it also has a microphone button.
+function TextForm({ label, max, send, voice }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
-  const submit = async e => {
-    e.preventDefault();
+
+  const run = async value => {
     setBusy(true);
     setError('');
-    try { await send(text); setText(''); } catch (err) { setError(err.message); }
+    try { await send(value); setText(''); } catch (err) { setError(err.message); }
     setBusy(false);
   };
+  const listen = () => {
+    const mic = new Recognition();
+    mic.lang = 'en-IN';
+    mic.onresult = e => {
+      const said = e.results[0][0].transcript.slice(0, max);
+      setText(said);
+      run(said);
+    };
+    mic.onerror = () => setError('Could not hear you. Allow the microphone and try again.');
+    mic.onend = () => setListening(false);
+    setError('');
+    setListening(true);
+    mic.start();
+  };
+
   return (
-    <form className="stack" onSubmit={submit}>
+    <form className="stack" onSubmit={e => { e.preventDefault(); run(text); }}>
       <label>{label}<input value={text} maxLength={max} required onChange={e => setText(e.target.value)} /></label>
       <button className="main" disabled={busy}>{busy ? 'Sending…' : 'Send'}</button>
+      {voice && Recognition && (
+        <button type="button" onClick={listen} disabled={listening || busy}>
+          {listening ? 'Listening…' : '🎤 Ask by voice'}
+        </button>
+      )}
       <p role="alert">{error}</p>
     </form>
   );
 }
-
 export default function App() {
   const { match, balls, chat, status, error, load, board } = useLive();
   const [tab, setTab] = useState('Feed');
@@ -204,7 +226,7 @@ export default function App() {
             <TextForm label="Message" max={300} send={text => guarded('/matches/demo/chat', { text })} />
           </>}
           {tab === 'Ask' && <>
-            <TextForm label="Ask about this match" max={200}
+            <TextForm voice label="Ask about this match" max={200}
               send={async question => setAnswer((await guarded('/matches/demo/ask', { question })).answer)} />
             <p role="status">{answer}</p>
           </>}
