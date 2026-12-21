@@ -1,8 +1,8 @@
 
+import { chatRoutes } from './chat.js';
 import { authRoutes } from './auth.js';
 import { matchRoutes } from './match.js';
 import { predictionRoutes } from './predictions.js';
-import { chatRoutes } from './chat.js';
 import express from 'express';
 import path from 'node:path';
 
