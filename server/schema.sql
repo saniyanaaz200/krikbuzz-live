@@ -24,3 +24,8 @@ create table if not exists chat (
   body text, created_at timestamptz default now());
 
 create table if not exists commentary_cache (script_index int primary key, line text);
+
+create table if not exists summaries (
+  match_id text, cycle int, innings int, highlights jsonb,
+  primary key (match_id, cycle, innings));
+alter table summaries enable row level security;
