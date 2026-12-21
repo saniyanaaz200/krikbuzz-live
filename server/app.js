@@ -1,9 +1,9 @@
 
 import { authRoutes } from './auth.js';
 import { matchRoutes } from './match.js';
+import { predictionRoutes } from './predictions.js';
 import express from 'express';
 import path from 'node:path';
-import { predictionRoutes } from './predictions.js';
 
 export const app = express();
 app.use(express.json({ limit: '10kb' }));
