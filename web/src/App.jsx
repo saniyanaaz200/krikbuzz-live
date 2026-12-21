@@ -182,6 +182,19 @@ function TextForm({ label, max, send, voice }) {
     </form>
   );
 }
+function Summary({ over }) {
+  const [summary, setSummary] = useState(null);
+  useEffect(() => {
+    api('/matches/demo/summary').then(d => setSummary(d.summary)).catch(() => {});
+  }, [over]);
+  if (!summary) return null;
+  return (
+    <>
+      <h2>Innings {summary.innings} highlights</h2>
+      <ul>{summary.highlights.map(h => <li key={h}>{h}</li>)}</ul>
+    </>
+  );
+}
 export default function App() {
   const { match, balls, chat, status, error, load, board } = useLive();
   const [tab, setTab] = useState('Feed');
@@ -217,6 +230,7 @@ export default function App() {
       </header>
       <section>
         {needsLogin ? <Login onLogin={() => setLoggedIn(true)} /> : <>
+          {tab === 'Feed' && <Summary over={`${score?.innings}-${score?.overs.split('.')[0]}`} />}
           {tab === 'Feed' && <Feed balls={balls} />}
           {tab === 'Predict' && <Predict over={`${score?.innings}-${score?.overs.split('.')[0]}`} />}
           {tab === 'Leaders' && <Leaders version={board} />}

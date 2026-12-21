@@ -63,3 +63,6 @@ If two servers share a database, set `RUN_SIMULATOR=false` on all but one.
 The app runs as one instance. The chat rate limit and the prediction lock are held in memory. At very large audiences, sockets, broadcast CPU and bandwidth on that process would break first. The planned fix is several instances with Redis pub/sub, which is not built yet.
 ## Bonus: voice Ask
 On the Ask tab, tap the microphone and speak a question. It needs a browser with speech recognition, such as Chrome. The button is hidden elsewhere.
+
+## Innings summary
+When an innings ends, 3 highlights are computed from stored balls and worded by the AI. Lines with numbers not in the data are rejected, and the plain facts are shown instead.

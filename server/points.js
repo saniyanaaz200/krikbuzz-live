@@ -17,3 +17,7 @@ export async function scoreOver({ match_id, cycle, innings, over_no }) {
       [...key, points(bucket, runs), bucket]);
   publish(match_id, { type: 'leaderboard' });
 }
+create table if not exists summaries (
+  match_id text, cycle int, innings int, highlights jsonb,
+  primary key (match_id, cycle, innings));
+alter table summaries enable row level security;

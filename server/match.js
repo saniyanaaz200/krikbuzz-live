@@ -5,6 +5,7 @@ import { auth, admin } from './auth.js';
 import { SCRIPT } from './simulator.js';
 import { scoreOver } from './points.js';
 import { commentaryFor } from './ai.js';
+import { summarise } from './summary.js';
 
 let queue = Promise.resolve();
 export const inQueue = job => {
@@ -25,6 +26,7 @@ export const nextBall = () => inQueue(async () => {
   publish('demo', { type: 'ball', ...ball, score: await score('demo') });
   const next = SCRIPT[ball.seq % SCRIPT.length];
   if (next.over_no !== ball.over_no || next.innings !== ball.innings) await scoreOver(ball);
+  if (next.innings !== ball.innings) summarise(ball).catch(console.error);
   if (last_seq % SCRIPT.length === 0)   // new cycle: keep only the last 20
     await q("delete from balls where match_id='demo' and seq <= $1", [ball.seq - 20 * SCRIPT.length]);
   return ball;
