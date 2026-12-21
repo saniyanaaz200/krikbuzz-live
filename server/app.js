@@ -1,3 +1,4 @@
+import { authRoutes } from './auth.js';
 import express from 'express';
 import path from 'node:path';
 
@@ -5,7 +6,7 @@ export const app = express();
 app.use(express.json({ limit: '10kb' }));
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
-// add the other routes HERE, above the static files
+app.use('/api/auth', authRoutes);
 
 const dist = path.resolve('web/dist');
 app.use(express.static(dist));
