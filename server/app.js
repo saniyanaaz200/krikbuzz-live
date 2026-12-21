@@ -2,6 +2,7 @@
 import { authRoutes } from './auth.js';
 import { matchRoutes } from './match.js';
 import { predictionRoutes } from './predictions.js';
+import { chatRoutes } from './chat.js';
 import express from 'express';
 import path from 'node:path';
 
@@ -12,6 +13,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/matches', matchRoutes);
 app.use('/api/matches', predictionRoutes);
+app.use('/api/matches', chatRoutes);
 
 const dist = path.resolve('web/dist');
 app.use(express.static(dist));
