@@ -1,3 +1,5 @@
+import { q } from './db.js';
+import { SCRIPT } from './simulator.js';
 export async function llm(system, user) {
   const r = await fetch(process.env.LLM_BASE_URL + '/chat/completions', {
     method: 'POST',
@@ -20,5 +22,26 @@ export async function isAbusive(text) {
   } catch (err) {
     console.error(err.message); // AI is down: the word list still applies
     return false;
+  }
+}
+const lines = new Map();
+export const commentaryFor = i => lines.get(i);
+
+export async function startCommentary() {
+  for (const r of await q('select script_index, line from commentary_cache')) lines.set(r.script_index, r.line);
+  for (let start = 0; start < SCRIPT.length; start += 12) {
+    const batch = SCRIPT.slice(start, start + 12);
+    if (batch.every((_, n) => lines.has(start + n))) continue;
+    try {
+      const data = batch.map(({ commentary, ...ball }) => ball);
+      const reply = await llm('Write one short cricket commentary line for each ball, using only the data given. Do not state scores or totals. Reply with only a JSON array of strings, in the same order.', JSON.stringify(data));
+      const out = JSON.parse(reply.match(/\[[\s\S]*\]/)[0]);
+      if (out.length !== batch.length) throw new Error('wrong number of lines');
+      for (let n = 0; n < out.length; n++) {
+        await q('insert into commentary_cache values ($1, $2) on conflict do nothing', [start + n, String(out[n])]);
+        lines.set(start + n, String(out[n]));
+      }
+    } catch (err) { console.error('commentary:', err.message); }
+    await new Promise(done => setTimeout(done, 10000)); // stay within free limits
   }
 }

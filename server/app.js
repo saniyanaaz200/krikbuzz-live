@@ -1,8 +1,8 @@
-
 import { chatRoutes } from './chat.js';
 import { authRoutes } from './auth.js';
 import { matchRoutes } from './match.js';
 import { predictionRoutes } from './predictions.js';
+import { askRoutes } from './ask.js';
 import express from 'express';
 import path from 'node:path';
 
@@ -14,7 +14,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/matches', matchRoutes);
 app.use('/api/matches', predictionRoutes);
 app.use('/api/matches', chatRoutes);
-
+app.use('/api/matches', askRoutes);
 const dist = path.resolve('web/dist');
 app.use(express.static(dist));
 app.use((req, res) => {

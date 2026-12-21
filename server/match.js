@@ -4,6 +4,7 @@ import { publish } from './hub.js';
 import { auth, admin } from './auth.js';
 import { SCRIPT } from './simulator.js';
 import { scoreOver } from './points.js';
+import { commentaryFor } from './ai.js';
 
 let queue = Promise.resolve();
 export const inQueue = job => {
@@ -16,6 +17,7 @@ export const nextBall = () => inQueue(async () => {
   const [{ last_seq }] = await q("select last_seq from matches where id='demo'");
   const ball = { match_id: 'demo', seq: last_seq + 1,
     cycle: Math.floor(last_seq / SCRIPT.length) + 1, ...SCRIPT[last_seq % SCRIPT.length] };
+  ball.commentary = commentaryFor(last_seq % SCRIPT.length) ?? ball.commentary; 
   const cols = Object.keys(ball);
   // one statement, so both changes happen or neither does
   await q(`with saved as (insert into balls (${cols}) values (${cols.map((_, i) => '$' + (i + 1))}))
