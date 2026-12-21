@@ -3,6 +3,7 @@ import { authRoutes } from './auth.js';
 import { matchRoutes } from './match.js';
 import express from 'express';
 import path from 'node:path';
+import { predictionRoutes } from './predictions.js';
 
 export const app = express();
 app.use(express.json({ limit: '10kb' }));
@@ -10,6 +11,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/matches', matchRoutes);
+app.use('/api/matches', predictionRoutes);
 
 const dist = path.resolve('web/dist');
 app.use(express.static(dist));
