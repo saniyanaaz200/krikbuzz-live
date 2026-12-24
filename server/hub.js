@@ -7,16 +7,17 @@ const room = id => {
   return rooms.get(id);
 };
 
-function send(client, msg) {
+function send(client, msg, text) {
   if (msg.type === 'ball') {
     if (msg.seq <= client.lastSeq) return; // no duplicates
     client.lastSeq = msg.seq;
   }
-  if (client.ws.readyState === 1) client.ws.send(JSON.stringify(msg));
+  if (client.ws.readyState === 1) client.ws.send(text ?? JSON.stringify(msg));
 }
 
 export function publish(matchId, msg) {
-  for (const c of room(matchId)) c.buffer ? c.buffer.push(msg) : send(c, msg);
+  const text = JSON.stringify(msg); // convert once for everyone
+  for (const c of room(matchId)) c.buffer ? c.buffer.push(msg) : send(c, msg, text);
 }
 
 export function attach(server) {
