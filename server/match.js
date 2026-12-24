@@ -53,9 +53,12 @@ matchRoutes.get('/', async (req, res) => {
 });
 
 matchRoutes.get('/:id/balls', async (req, res) => {
-  const since = Number(req.query.since) || 0;
-  const balls = await q('select * from balls where match_id=$1 and seq>$2 order by seq',
-    [req.params.id, since]);
+  const last = Math.min(Number(req.query.last) || 0, 100);
+  const balls = last
+    ? await q(`select * from (select * from balls where match_id=$1 order by seq desc limit $2) t order by seq`,
+        [req.params.id, last])
+    : await q('select * from balls where match_id=$1 and seq>$2 order by seq',
+        [req.params.id, Number(req.query.since) || 0]);
   res.json({ balls: balls.map(b => ({ type: 'ball', ...b })) });
 });
 

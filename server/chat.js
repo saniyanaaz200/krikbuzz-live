@@ -13,6 +13,13 @@ function allowed(userId, now = Date.now()) {
 }
 
 export const chatRoutes = Router();
+chatRoutes.get('/:id/chat', async (req, res) => {
+  const messages = await q(`select * from (
+      select c.id, u.name, c.body as text, c.created_at
+      from chat c join users u on u.id = c.user_id
+      where c.match_id = $1 order by c.id desc limit 30) t order by id`, [req.params.id]);
+  res.json({ messages });
+});
 
 chatRoutes.post('/:id/chat', auth, async (req, res) => {
   if (req.params.id !== 'demo') return res.status(404).json({ error: 'not found' });

@@ -51,14 +51,25 @@ function useLive() {
         delay = Math.min(delay * 2, 10000);
       };
     };
+    const start = async () => {
+      try {
+        const [recent, old] = await Promise.all([
+          api('/matches/demo/balls?last=30'), api('/matches/demo/chat')]);
+        if (recent.balls.length) {
+          lastSeq = recent.balls.at(-1).seq; // the live connection continues from here
+          setBalls(recent.balls.reverse());
+        }
+        setChat(old.messages);
+      } catch { /* live updates still work without the history */ }
+      if (!stopped) connect();
+    };
     load();
-    connect();
-    return () => { stopped = true; clearTimeout(timer); ws.close(); };
+    start();
+    return () => { stopped = true; clearTimeout(timer); ws?.close(); };
   }, [load]);
 
   return { match, balls, chat, status, error, load, board };
 }
-
 function Login({ onLogin }) {
   const [isNew, setIsNew] = useState(false);
   const [error, setError] = useState('');
